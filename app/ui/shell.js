@@ -1,4 +1,4 @@
-import { node, setText, text } from "../core/dom.js";
+import { button, node, setText, text } from "../core/dom.js";
 import { clockLabel } from "../core/format.js";
 import { findSheet } from "../model/catalog.js";
 
@@ -21,8 +21,17 @@ function deskBar() {
 }
 
 function activityItem(record) {
-  return node("li", {}, [
-    text("span", record.title),
+  const title = record.kind === "sign" && record.signatureCode
+    ? (() => {
+        const open = button(`暂存签样 ${record.signatureCode}`, "open-signature", "activity-open");
+        open.dataset.code = record.signatureCode;
+        open.title = `重开签样 ${record.signatureCode}（签样时的图件、纸型与版式）`;
+        open.setAttribute("aria-label", `重开暂存签样 ${record.signatureCode}`);
+        return open;
+      })()
+    : text("span", record.title);
+  return node("li", { class: record.kind === "sign" && record.signatureCode ? "activity-item activity-sign" : "activity-item" }, [
+    title,
     text("span", findSheet(record.sheet).code, "activity-sheet"),
     text("time", clockLabel(record.time))
   ]);

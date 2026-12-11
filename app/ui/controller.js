@@ -32,6 +32,7 @@ export class Desk {
     this.runner = new TrialRunner(this.workspace, this.bench, () => this.render(), (step, index) =>
       this.trials.advance(step, index));
     this.proof = null;
+    this.proofReturn = null;
     this.trialId = "width";
 
     root.addEventListener("click", event => this.handleClick(event));
@@ -56,7 +57,7 @@ export class Desk {
     this.monitor.attach(frame, this.bench.stageHost);
     this.monitor.queue("work");
     if (this.proof && !this.proof.element.hidden && !this.runner.running) {
-      this.proof.update(this.workspace.settings, this.workspace.lastSignature);
+      this.proof.sync(this.workspace);
     }
     return frame;
   }
@@ -114,7 +115,7 @@ export class Desk {
     this.render();
   }
 
-  async openProof() {
+  async ensureProof() {
     if (!this.proof) {
       this.proofLoading ??= import("../proof/view.js").then(({ ProofView }) => {
         this.proof = new ProofView();
@@ -122,8 +123,34 @@ export class Desk {
       });
       await this.proofLoading;
     }
-    this.proof.open(this.workspace.settings, this.workspace.lastSignature);
+  }
+
+  async openProof() {
+    await this.ensureProof();
+    // 「查看样张」交付当前现稿：始终按工作区当前设置组版。
+    this.proof.openDraft(this.workspace.settings, this.workspace.lastSignature);
     this.proof.element.scrollIntoView({ block: "nearest" });
+  }
+
+  async openSignature(code) {
+    const signature = this.workspace.signatureFor(code);
+    if (!signature) return;
+    // 进入签样检视前记下原现稿页面位置，退出时回到原来的检视位置。
+    if (!this.proof || this.proof.mode !== "signature") {
+      this.proofReturn = { x: window.scrollX, y: window.scrollY };
+    }
+    await this.ensureProof();
+    // 签样检视只装载签样时的快照设置，不触碰工作区现稿与选中状态。
+    this.proof.openSignature(signature);
+    this.proof.element.scrollIntoView({ block: "nearest" });
+  }
+
+  exitSignatureReview() {
+    if (!this.proof) return;
+    this.proof.showDraft(this.workspace.settings, this.workspace.lastSignature);
+    const saved = this.proofReturn;
+    this.proofReturn = null;
+    if (saved) window.scrollTo(saved.x, saved.y);
   }
 
   pickStation(station) {
@@ -163,6 +190,12 @@ export class Desk {
         break;
       case "proof":
         this.openProof();
+        break;
+      case "open-signature":
+        this.openSignature(target.dataset.code);
+        break;
+      case "exit-signature":
+        this.exitSignatureReview();
         break;
       case "close-proof":
         this.proof.close();

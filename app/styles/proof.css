@@ -3,9 +3,58 @@
   padding: .9rem 1rem;
 }
 
+.proof-panel[data-mode="signature"] {
+  border-color: #d8b483;
+  box-shadow: 0 0 0 1px rgba(143, 75, 29, .12);
+}
+
+.proof-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.proof-title-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+}
+
+.proof-title {
+  font-size: 1.13rem;
+}
+
+.proof-mode-badge {
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  padding: .16rem .62rem;
+  white-space: nowrap;
+}
+
+.proof-panel[data-mode="draft"] .proof-mode-badge {
+  background: var(--soft-teal);
+  color: var(--teal-dark);
+}
+
+.proof-panel[data-mode="signature"] .proof-mode-badge {
+  background: var(--soft-amber);
+  color: var(--orange);
+}
+
 .proof-header {
   align-items: start;
   justify-content: space-between;
+}
+
+.proof-actions {
+  justify-content: flex-end;
+}
+
+.proof-open-signature,
+.proof-exit-signature {
+  font-weight: 600;
 }
 
 .proof-summary,
@@ -17,6 +66,10 @@
 
 .proof-status {
   color: var(--teal-dark);
+}
+
+.proof-panel[data-mode="signature"] .proof-status {
+  color: var(--orange);
 }
 
 .proof-render {
@@ -33,10 +86,43 @@
   display: grid;
   gap: 3mm;
   margin: 0 auto;
-  min-height: 255mm;
+  min-height: calc(var(--paper-page-height, 297mm) - 2 * var(--paper-margin, 12mm) - 18mm);
   padding: 13mm 11mm;
   position: relative;
-  width: 186mm;
+  width: calc(var(--paper-page-width, 210mm) - 2 * var(--paper-margin, 12mm));
+}
+
+.paper-document[data-paper="A5"] {
+  gap: 2mm;
+  padding: 8mm 7mm;
+}
+
+.paper-document[data-paper="A5"] .paper-header h2 {
+  font-size: 13pt;
+}
+
+.paper-document[data-paper="A5"] .print-facts {
+  font-size: 7.6pt;
+}
+
+.paper-document[data-paper="A5"] .paper-region {
+  padding: 2mm;
+}
+
+.paper-document[data-paper="A5"] .paper-region .plot {
+  height: 27mm;
+}
+
+.paper-document[data-paper="A5"] .paper-region .plot-side {
+  height: 21mm;
+}
+
+.paper-document[data-paper="A5"] .print-notes {
+  font-size: 7.4pt;
+}
+
+.paper-document[data-paper="Letter"] .paper-region .plot {
+  height: 38mm;
 }
 
 .paper-header {

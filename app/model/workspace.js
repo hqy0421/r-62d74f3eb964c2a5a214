@@ -8,9 +8,15 @@ export class Workspace {
     this.selection = "drawing";
     this.selectedNote = null;
     this.activities = [];
+    this.signatures = [];
     this.lastSignature = null;
     this.activitySequence = 0;
     this.record("open", "打开实验台");
+  }
+
+  signatureFor(code) {
+    if (!code) return this.lastSignature;
+    return this.signatures.find(signature => signature.code === code) ?? this.lastSignature;
   }
 
   set(key, value) {
@@ -47,14 +53,17 @@ export class Workspace {
   }
 
   sign(now = Date.now()) {
-    const settings = printableSettings(this.settings);
-    this.lastSignature = {
+    // 签样是不可变快照：只记录签样当时的可打印设置，之后现稿如何改动都不影响它。
+    const signature = {
       code: `S-${String(this.activitySequence + 1).padStart(3, "0")}`,
-      settings,
+      settings: printableSettings(this.settings),
       issued: now
     };
+    this.signatures.push(signature);
+    this.lastSignature = signature;
     this.record("sign", "暂存签样", now);
-    return this.lastSignature;
+    this.activities[0].signatureCode = signature.code;
+    return signature;
   }
 
   record(kind, title, time = Date.now()) {

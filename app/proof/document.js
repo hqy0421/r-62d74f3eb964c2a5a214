@@ -12,19 +12,31 @@ function facts(rows) {
   ]));
 }
 
-function proofHeader(sheet, settings, metadata) {
+function layoutFactRows(sheet, settings) {
+  return [
+    ["标注区", settings.dock ? sheet.groups[1].name : sheet.groups[0].name],
+    ["标注排字", settings.direction === "vertical" ? "竖排" : "横排"],
+    ["图框边条", settings.border === "wide" ? "宽边条" : "窄边条"],
+    ["工作外框", `${settings.width} px`],
+    ["视图比例", `${settings.zoom}%`]
+  ];
+}
+
+function proofHeader(sheet, settings, metadata, signature) {
+  const rows = [
+    ...(signature ? [["签样编号", signature.code]] : []),
+    ["图号", sheet.code],
+    ["图件", sheet.name],
+    ["纸型", metadata.id],
+    ...layoutFactRows(sheet, settings)
+  ];
   return node("header", { class: "paper-header" }, [
     node("div", {}, [
       text("div", "测绘校核样张", "proof-kicker"),
       text("h2", sheet.name),
       text("p", sheet.area)
     ]),
-    facts([
-      ["图号", sheet.code],
-      ["纸型", metadata.id],
-      ["工作外框", `${settings.width} px`],
-      ["视图比例", `${settings.zoom}%`]
-    ])
+    facts(rows)
   ]);
 }
 
@@ -67,10 +79,17 @@ export function composeProof(settings, signature = null) {
   const element = node("article", {
     class: "paper-document",
     "data-paper": chosen.id,
-    "data-signature": signature?.code ?? ""
+    "data-sheet": sheet.id,
+    "data-version": signature ? "signature" : "draft",
+    "data-signature": signature?.code ?? "",
+    style: [
+      `--paper-page-width:${paper.width}mm`,
+      `--paper-page-height:${paper.height}mm`,
+      `--paper-margin:${paper.margin}mm`
+    ].join(";")
   }, [
     register("top"),
-    proofHeader(sheet, settings, chosen),
+    proofHeader(sheet, settings, chosen, signature),
     ...proofGroups(sheet, settings).map(group => sheetRegion(group, sheet)),
     calibrationMark(),
     node("footer", { class: "paper-footer" }, [

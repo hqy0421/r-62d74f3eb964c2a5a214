@@ -58,6 +58,8 @@ export class Controls {
     this.cancel = button("中止", "cancel");
     this.cancel.hidden = true;
     const openProof = button("查看样张", "proof");
+    this.openSignature = button("查看签样", "open-signature", "button button-plain");
+    this.openSignature.hidden = true;
     const sign = button("暂存签样", "sign");
     const reset = button("恢复版面", "reset", "button button-plain");
     this.element = node("section", { class: "panel controls", "aria-label": "版面与试排控制" }, [
@@ -67,7 +69,7 @@ export class Controls {
       node("div", { class: "range-row" }, Object.values(this.ranges).map(item => item.element)),
       node("div", { class: "controls-footer" }, [
         buttonGroup(Object.values(this.toggleButtons), "版面调整"),
-        buttonGroup([openProof, sign, reset], "样张")
+        buttonGroup([openProof, this.openSignature, sign, reset], "样张")
       ])
     ]);
     this.trialFields = node("div", { class: "trial-fields" }, [
@@ -76,7 +78,8 @@ export class Controls {
     ]);
   }
 
-  update({ settings, selection }, running) {
+  update(workspace, running) {
+    const { settings, selection } = workspace;
     this.sheet.input.value = settings.sheet;
     this.region.input.value = selection;
     for (const [key, field] of Object.entries(this.selects)) field.input.value = settings[key];
@@ -93,6 +96,8 @@ export class Controls {
     this.element.querySelector('[data-action="reset"]').disabled = running;
     this.element.querySelector('[data-action="sign"]').disabled = running;
     this.element.querySelector('[data-action="proof"]').disabled = running;
+    this.openSignature.disabled = running;
+    this.openSignature.hidden = workspace.signatures.length === 0;
     this.protocol.input.disabled = running;
     this.run.disabled = running;
     this.replay.disabled = running;

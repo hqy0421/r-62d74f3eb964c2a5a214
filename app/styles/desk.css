@@ -446,6 +446,32 @@
   grid-template-columns: minmax(120px, 1fr) 8rem 6rem;
 }
 
+.activity-open {
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--teal-dark);
+  font-size: .77rem;
+  font-weight: 650;
+  padding: .1rem .2rem;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 106, 98, .35);
+  text-underline-offset: 3px;
+  width: 100%;
+}
+
+.activity-open:hover {
+  background: var(--soft-teal);
+  color: var(--teal);
+  text-decoration-color: var(--teal);
+}
+
+.activity-sign .activity-sheet {
+  color: var(--orange);
+  font-family: var(--measure);
+}
+
 .record-list .list-empty {
   color: var(--faint);
   display: block;
